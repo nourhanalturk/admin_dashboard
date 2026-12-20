@@ -13,6 +13,9 @@ class ManagerWidth {
   static double w15 = 15.0;
   static double w20 = 20.0;
   static double w50 = 50.0;
+  static double w100 = 100.0;
+  static double w600 = 600.0;
+  static double w900 = 900.0;
 
 
 }

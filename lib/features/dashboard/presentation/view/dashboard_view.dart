@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:tender/core/resources/manager_colors.dart';
 import 'package:tender/core/resources/manager_radius.dart';
+import 'package:tender/core/resources/manager_strings.dart';
 import 'package:tender/core/resources/manager_width.dart';
 import 'package:tender/features/appointment/domain/di/di.dart';
 import 'package:tender/features/appointment/presentation/view/appointment_view.dart';
@@ -14,6 +15,9 @@ import 'package:tender/features/dashboard/presentation/view/widgets/over_view.da
 import 'package:tender/features/dashboard/presentation/view/widgets/side_bar.dart';
 import 'package:tender/features/patients_details/domain/di/di.dart';
 import 'package:tender/features/patients_details/presentation/view/patients_details_view.dart';
+import 'package:tender/features/appointment/presentation/view/support_requests_view.dart';
+import 'package:tender/features/reviews/domain/di/di.dart';
+import 'package:tender/features/reviews/presentation/view/reviews_view.dart';
 import '../../../../core/widgets/responsive.dart';
 
 class DashboardView extends StatelessWidget {
@@ -28,7 +32,7 @@ class DashboardView extends StatelessWidget {
       builder: (controller) {
         return Scaffold(
           key: _scaffoldKey,
-          backgroundColor: ManagerColors.primaryColor,
+          backgroundColor: ManagerColors.mintSurface,
           drawer: Responsive.isMobile(context)
               ? Drawer(
                   child: sideBar(
@@ -75,12 +79,23 @@ class DashboardView extends StatelessWidget {
                       case 3:
                         initAvailableTimes();
                         content = const AvailableTimesView();
+                        break;
                       case 4:
                         initPatientsDetails();
                         content = const PatientsDetailsView();
                         break;
+                      case 5:
+                        initReviews();
+                        content = const ReviewsView();
+                        break;
+                      case 6:
+                        initAppointments();
+                        content = const SupportRequestsView();
+                        break;
                       default:
-                        content = const Center(child: Text("Coming Soon"));
+                        content = Center(
+                          child: Text(ManagerStrings.comingSoon),
+                        );
                     }
 
                     return AnimatedSwitcher(
@@ -88,10 +103,13 @@ class DashboardView extends StatelessWidget {
                       child: Container(
                         key: ValueKey(controller.selectedTabIndex),
                         decoration: BoxDecoration(
-                          color: ManagerColors.white,
+                          color: ManagerColors.mintSurface,
                           borderRadius: BorderRadius.only(
                             topLeft: Radius.circular(ManagerRadius.r25),
                             bottomLeft: Radius.circular(ManagerRadius.r25),
+                          ),
+                          border: Border.all(
+                            color: ManagerColors.mintSoftBorder,
                           ),
                         ),
                         padding: EdgeInsets.all(ManagerWidth.w20),

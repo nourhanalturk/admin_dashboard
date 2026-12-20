@@ -3,7 +3,9 @@ import 'package:get/get.dart';
 import 'package:tender/config/di/di.dart';
 import 'package:tender/config/constants/supabase_tables_constants.dart';
 import 'package:tender/config/constants/supabase_fields_constants.dart';
+import 'package:tender/core/resources/manager_strings.dart';
 import 'package:tender/core/routes/routes.dart';
+import 'package:tender/core/storage/local/doctor_session.dart';
 
 class LoginController extends GetxController {
   var isLoading = false;
@@ -26,6 +28,12 @@ class LoginController extends GetxController {
 
 
       if (response.isNotEmpty) {
+        final doctor = response.first as Map<String, dynamic>;
+        await DoctorSession.save(
+          doctorId: int.parse(idController.text.trim()),
+          doctorName: doctor[SupabaseFieldsConstants.name]?.toString(),
+          doctorPhone: doctor[SupabaseFieldsConstants.phone]?.toString(),
+        );
         return true;
       } else {
         return false;
@@ -34,11 +42,16 @@ class LoginController extends GetxController {
       isLoading = false;
       update();
 
-      Get.snackbar("Error", e.toString());
+      Get.snackbar(ManagerStrings.errorOccurred, e.toString());
       return false;
     }
   }
   navigateToDashboard(){
-    Get.toNamed(Routes.dashboard);
+    Get.offAllNamed(Routes.dashboard);
+  }
+
+  Future<void> logout() async {
+    await DoctorSession.clear();
+    Get.offAllNamed(Routes.login);
   }
 }

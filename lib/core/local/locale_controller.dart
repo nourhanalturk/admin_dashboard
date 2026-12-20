@@ -7,6 +7,18 @@ import '../storage/local/app_settings_prefs.dart';
 
 String translationPath= 'assets/translations';
 
+/// Language switch used by the dashboard shell without registering a
+/// controller before the first widget context exists.
+Future<void> changeDashboardLanguage(
+  BuildContext context,
+  String languageCode,
+) async {
+  final prefs = instance<AppSettingsPrefs>();
+  await prefs.setLocale(languageCode);
+  await EasyLocalization.of(context)!.setLocale(Locale(languageCode));
+  Get.updateLocale(Locale(languageCode));
+}
+
 class LocaleController extends GetxController {
   Locale? locale;
   final AppSettingsPrefs _appSettingsPrefs = instance<AppSettingsPrefs>();

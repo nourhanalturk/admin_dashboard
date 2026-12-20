@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../../core/resources/manager_colors.dart';
 import '../../../../../core/resources/manager_font_size.dart';
+import '../../../../../core/resources/manager_height.dart';
 import '../../../../../core/resources/manager_radius.dart';
 import '../../../../../core/resources/manager_strings.dart';
 import '../../../../../core/resources/manager_styles.dart';
-import '../../../../../core/widgets/main_button.dart';
+import '../../../../../core/widgets/glass_card.dart';
 import '../../../domain/model/available_times_model.dart';
 
 class TimesDialog extends StatelessWidget {
@@ -17,50 +18,69 @@ class TimesDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(ManagerRadius.r16),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(20.0),
+      backgroundColor: ManagerColors.transparent,
+      child: GlassCard(
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "${ManagerStrings.availableTimes} ${item.availableDate.toLocal().toString().split(" ")[0]}",
+              '${ManagerStrings.availableTimes} ${DateFormat('dd MMM yyyy').format(item.availableDate.toLocal())}',
               style: getBoldTextStyle(
                 fontSize: ManagerFontSize.s20,
-                color: ManagerColors.black,
+                color: ManagerColors.mintInk,
               ),
             ),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: item.availableTimes.map<Widget>((t) {
-                return Chip(
-                  label: Text(
-                    t,
-                    style: getMediumTextStyle(
-                      fontSize: ManagerFontSize.s14,
-                      color: ManagerColors.white,
-                    ),
-                  ),
-                  backgroundColor: ManagerColors.primaryColor,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(ManagerRadius.r12),
-                  ),
-                );
-              }).toList(),
+            SizedBox(height: ManagerHeight.h16),
+            Text(
+              ManagerStrings.paidSlots,
+              style: getMediumTextStyle(
+                fontSize: ManagerFontSize.s14,
+                color: ManagerColors.mintText,
+              ),
             ),
-            const SizedBox(height: 20),
-            mainButton(
-              onPressed: () => Get.back(),
-              buttonText: ManagerStrings.close,
-              color: ManagerColors.primaryColor,
-              minWidth: 100,
+            SizedBox(height: ManagerHeight.h8),
+            Wrap(
+              spacing: ManagerHeight.h8,
+              runSpacing: ManagerHeight.h8,
+              children: item.availableTimes
+                  .map((time) => _chip(time, ManagerColors.mintPrimary))
+                  .toList(),
+            ),
+            SizedBox(height: ManagerHeight.h16),
+            Text(
+              ManagerStrings.supportedSlots,
+              style: getMediumTextStyle(
+                fontSize: ManagerFontSize.s14,
+                color: ManagerColors.mintText,
+              ),
+            ),
+            SizedBox(height: ManagerHeight.h8),
+            Wrap(
+              spacing: ManagerHeight.h8,
+              runSpacing: ManagerHeight.h8,
+              children: item.supportedAvailableTimes
+                  .map((time) => _chip(time, ManagerColors.mintSupport))
+                  .toList(),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _chip(String time, Color color) {
+    return Chip(
+      label: Text(
+        time,
+        style: getMediumTextStyle(
+          fontSize: ManagerFontSize.s14,
+          color: ManagerColors.white,
+        ),
+      ),
+      backgroundColor: color,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(ManagerRadius.r12),
       ),
     );
   }

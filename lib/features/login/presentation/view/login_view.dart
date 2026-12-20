@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:tender/config/constants/constants.dart';
+import 'package:tender/core/local/locale_controller.dart';
 import 'package:tender/core/resources/manager_colors.dart';
 import 'package:tender/core/resources/manager_font_size.dart';
 import 'package:tender/core/resources/manager_height.dart';
+import 'package:tender/core/resources/manager_icons.dart';
 import 'package:tender/core/resources/manager_images.dart';
 import 'package:tender/core/resources/manager_opacity.dart';
 import 'package:tender/core/resources/manager_radius.dart';
 import 'package:tender/core/resources/manager_strings.dart';
 import 'package:tender/core/resources/manager_styles.dart';
+import 'package:tender/core/resources/manager_width.dart';
+import 'package:tender/core/widgets/glass_card.dart';
 import 'package:tender/core/widgets/responsive.dart';
 import 'package:tender/features/login/presentation/controller/login_controller.dart';
 
@@ -20,14 +25,19 @@ class LoginView extends StatelessWidget {
     return GetBuilder<LoginController>(
       builder: (controller) {
         return Scaffold(
-          body: Center(
-            child: Responsive(
-              mobile: _buildLoginCard(context,
-                  widthFactor: ManagerOpacity.op0_9, controller: controller),
-              tablet: _buildLoginCard(context,
-                  widthFactor: ManagerOpacity.op0_6, controller: controller),
-              desktop: _buildLoginCard(context,
-                  widthFactor: ManagerOpacity.op0_4, controller: controller),
+          body: Container(
+            decoration: const BoxDecoration(gradient: ManagerColors.primaryGradient),
+            child: Center(
+              child: SingleChildScrollView(
+                child: Responsive(
+                  mobile: _buildLoginCard(context,
+                      widthFactor: ManagerOpacity.op0_9, controller: controller),
+                  tablet: _buildLoginCard(context,
+                      widthFactor: ManagerOpacity.op0_6, controller: controller),
+                  desktop: _buildLoginCard(context,
+                      widthFactor: ManagerOpacity.op0_4, controller: controller),
+                ),
+              ),
             ),
           ),
         );
@@ -38,105 +48,121 @@ class LoginView extends StatelessWidget {
   Widget _buildLoginCard(BuildContext context,
       {required double widthFactor, required LoginController controller}) {
     final size = MediaQuery.of(context).size;
+    final isArabic = Get.locale?.languageCode == Constants.arabic;
 
-    return Container(
+    return GlassCard(
       width: size.width * widthFactor,
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: ManagerColors.white,
-        borderRadius: BorderRadius.circular(ManagerRadius.r20),
-        boxShadow: [
-          BoxShadow(
-            color: ManagerColors.grayColor.withOpacity(0.2),
-            blurRadius: ManagerRadius.r12,
-            offset: const Offset(2, 4),
+      padding: EdgeInsets.all(ManagerWidth.w20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(
+            alignment: AlignmentDirectional.center,
+            child: SvgPicture.asset(
+              ManagerImages.logo,
+              height: ManagerHeight.h100,
+            ),
+          ),
+          SizedBox(height: ManagerHeight.h20),
+          Text(
+            ManagerStrings.doctorHunt,
+            textAlign: TextAlign.center,
+            style: getBoldTextStyle(
+              fontSize: ManagerFontSize.s24,
+              color: ManagerColors.mintInk,
+            ),
+          ),
+          SizedBox(height: ManagerHeight.h8),
+          Text(
+            ManagerStrings.login,
+            textAlign: TextAlign.center,
+            style: getRegularTextStyle(
+              fontSize: ManagerFontSize.s14,
+              color: ManagerColors.mutedText,
+            ),
+          ),
+          SizedBox(height: ManagerHeight.h24),
+          TextField(
+            controller: controller.idController,
+            keyboardType: TextInputType.number,
+            decoration: _fieldDecoration(ManagerStrings.enterYourId),
+          ),
+          SizedBox(height: ManagerHeight.h16),
+          TextField(
+            controller: controller.phoneController,
+            keyboardType: TextInputType.phone,
+            decoration: _fieldDecoration(ManagerStrings.enterYourPhone),
+          ),
+          SizedBox(height: ManagerHeight.h16),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton.icon(
+              onPressed: () => changeDashboardLanguage(
+                context,
+                isArabic ? Constants.english : Constants.arabic,
+              ),
+              icon: Icon(ManagerIcons.language),
+              label: Text(
+                isArabic ? Constants.englishName : Constants.arabicName,
+              ),
+              style: TextButton.styleFrom(
+                foregroundColor: ManagerColors.mintPrimary,
+              ),
+            ),
+          ),
+          SizedBox(height: ManagerHeight.h8),
+          ElevatedButton(
+            onPressed: controller.isLoading
+                ? null
+                : () async {
+                    final success = await controller.loginDoctor();
+                    if (success) {
+                      controller.navigateToDashboard();
+                    } else {
+                      Get.snackbar(ManagerStrings.cacheError,
+                          ManagerStrings.invalidPhoneOrId);
+                    }
+                  },
+            style: ElevatedButton.styleFrom(
+              minimumSize: Size(double.infinity, ManagerHeight.h50),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(ManagerRadius.r12),
+              ),
+              backgroundColor: ManagerColors.mintPrimary,
+            ),
+            child: controller.isLoading
+                ? const CircularProgressIndicator(color: ManagerColors.white)
+                : Text(
+                    ManagerStrings.login,
+                    style: getBoldTextStyle(
+                      fontSize: ManagerFontSize.s18,
+                      color: ManagerColors.white,
+                    ),
+                  ),
           ),
         ],
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          children: [
-            SvgPicture.asset(
-              ManagerImages.logo,
-            ),
-            SizedBox(
-              height: ManagerHeight.h20,
-            ),
-            Text(
-              ManagerStrings.login,
-              style: getBoldTextStyle(
-                fontSize: ManagerFontSize.s24,
-                color: ManagerColors.black,
-              ),
-            ),
-            SizedBox(
-              height: ManagerHeight.h30,
-            ),
-            TextField(
-              controller: controller.idController,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: ManagerStrings.enterYourId,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(
-                    ManagerRadius.r12,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(
-              height: ManagerHeight.h16,
-            ),
-            TextField(
-              controller: controller.phoneController,
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(
-                labelText: ManagerStrings.enterYourPhone,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(
-                    ManagerRadius.r12,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(
-              height: ManagerHeight.h24,
-            ),
-            ElevatedButton(
-              onPressed: controller.isLoading
-                  ? null
-                  : () async {
-                      final success = await controller.loginDoctor();
-                      if (success) {
-                        controller.navigateToDashboard();
-                      } else {
-                        Get.snackbar(ManagerStrings.cacheError,
-                            ManagerStrings.invalidPhoneOrId);
-                      }
-                    },
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size(double.infinity, 50),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(
-                    ManagerRadius.r12,
-                  ),
-                ),
-                backgroundColor: ManagerColors.primaryColor,
-              ),
-              child: controller.isLoading
-                  ? const CircularProgressIndicator(
-                      color: ManagerColors.white,
-                    )
-                  : Text(
-                      ManagerStrings.login,
-                      style: getBoldTextStyle(
-                        fontSize: ManagerFontSize.s18,
-                        color: ManagerColors.white,
-                      ),
-                    ),
-            ),
-          ],
-        ),
+    );
+  }
+
+  InputDecoration _fieldDecoration(String label) {
+    return InputDecoration(
+      labelText: label,
+      filled: true,
+      fillColor: ManagerColors.mintMist,
+      labelStyle: TextStyle(color: ManagerColors.mintText),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(ManagerRadius.r12),
+        borderSide: const BorderSide(color: ManagerColors.mintSoftBorder),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(ManagerRadius.r12),
+        borderSide: const BorderSide(color: ManagerColors.mintSoftBorder),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(ManagerRadius.r12),
+        borderSide: const BorderSide(color: ManagerColors.mintPrimary),
       ),
     );
   }

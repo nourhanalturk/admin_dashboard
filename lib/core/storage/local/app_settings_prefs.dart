@@ -54,4 +54,43 @@ class AppSettingsPrefs {
         .getString(SharedPrefsConstants.locale)
         .pareWithDefaultLocale();
   }
+
+  /// The doctor signed in from the doctors table.
+  Future<void> setDoctorSession({
+    required int doctorId,
+    String? doctorName,
+    String? doctorPhone,
+  }) async {
+    await _sharedPreferences.setInt(SharedPrefsConstants.doctorId, doctorId);
+    if (doctorName != null) {
+      await _sharedPreferences.setString(
+        SharedPrefsConstants.doctorName,
+        doctorName,
+      );
+    }
+    if (doctorPhone != null) {
+      await _sharedPreferences.setString(
+        SharedPrefsConstants.doctorPhone,
+        doctorPhone,
+      );
+    }
+    await setUserLoggedIn();
+  }
+
+  /// Returns 0 until a doctor signs in; login always persists the real id.
+  int getDoctorId() => _sharedPreferences.getInt(SharedPrefsConstants.doctorId) ??
+      SharedPrefsConstants.noDoctorId;
+
+  String getDoctorName() =>
+      _sharedPreferences.getString(SharedPrefsConstants.doctorName).onNull();
+
+  String getDoctorPhone() =>
+      _sharedPreferences.getString(SharedPrefsConstants.doctorPhone).onNull();
+
+  Future<void> clearDoctorSession() async {
+    await _sharedPreferences.remove(SharedPrefsConstants.doctorId);
+    await _sharedPreferences.remove(SharedPrefsConstants.doctorName);
+    await _sharedPreferences.remove(SharedPrefsConstants.doctorPhone);
+    await _sharedPreferences.setBool(Constants.isLoggedIn, false);
+  }
 }

@@ -3,6 +3,7 @@ import 'package:tender/config/constants/supabase_fields_constants.dart';
 import 'package:tender/config/constants/supabase_tables_constants.dart';
 import 'package:tender/config/di/di.dart';
 import 'package:tender/core/cache/app_cache.dart';
+import 'package:tender/core/storage/local/doctor_session.dart';
 import '../../../../core/routes/routes.dart';
 import '../../domain/model/chat_model.dart';
 import '../../domain/model/chat_with_patient_model.dart';
@@ -17,8 +18,7 @@ class ChatsController extends GetxController {
   bool isLoading = true;
 
   getChats() async {
-    // final doctorId = supabase.auth.currentUser!.id; // هذا هو الدكتور الحالي
-    final doctorId = 2;
+    final doctorId = DoctorSession.doctorId;
     await supabase
         .from('all_chats')
         .select()

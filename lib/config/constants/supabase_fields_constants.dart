@@ -37,7 +37,32 @@ class SupabaseFieldsConstants {
   static const String profileImageUrl = 'profile_image_url';
   static const String phone = 'phone';
 
+  /// Consultation and support fields shared with the patient app
+  static const String appointmentId = 'appointment_id';
+  static const String consultationType = 'consultation_type';
+  static const String supportStatus = 'support_status';
+  static const String supportDocumentPath = 'support_document_path';
+  static const String supportedAvailableTime = 'supported_available_time';
 
+  /// Review fields
+  static const String rating = 'rating';
+  static const String comment = 'comment';
 
+  /// Support allocation fields
+  static const String allocatedHours = 'allocated_hours';
+  static const String usedHours = 'used_hours';
+  static const String allocatedAmount = 'allocated_amount';
+  static const String usedAmount = 'used_amount';
+  static const String fundId = 'fund_id';
+  static const String fundName = 'name';
+  static const String sponsor = 'sponsor';
+  static const String totalAmount = 'total_amount';
+  static const String remainingAmount = 'remaining_amount';
+  static const String currency = 'currency';
+  static const String supportFunds = 'support_funds';
 
+  /// Chat message fields
+  static const String content = 'content';
+  static const String senderId = 'sender_id';
+  static const String senderType = 'sender_type';
 }

@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:get/get.dart';
 
+import '../../../../../config/constants/constants.dart';
 import '../../../../../core/resources/manager_colors.dart';
 import '../../../../../core/resources/manager_font_size.dart';
 import '../../../../../core/resources/manager_height.dart';
+import '../../../../../core/resources/manager_icon_size.dart';
+import '../../../../../core/resources/manager_icons.dart';
 import '../../../../../core/resources/manager_opacity.dart';
+import '../../../../../core/resources/manager_radius.dart';
 import '../../../../../core/resources/manager_strings.dart';
 import '../../../../../core/resources/manager_styles.dart';
 import '../../../../../core/resources/manager_width.dart';
+import '../../../../../core/storage/local/doctor_session.dart';
 import '../../controller/dashboard_controller.dart';
 
 Widget sideBar({
@@ -15,109 +21,131 @@ Widget sideBar({
   required DashboardController controller,
   double scale = 1.0,
 }) {
+  final isArabic = Get.locale?.languageCode == Constants.arabic;
+
   return Container(
     width: size.width * ManagerOpacity.op0_16 * scale,
-    color: ManagerColors.primaryColor,
+    decoration: const BoxDecoration(gradient: ManagerColors.primaryGradient),
     child: Padding(
-      padding: EdgeInsets.only(
-        top: size.width * ManagerOpacity.op0_02 * scale,
-        bottom: size.width * ManagerOpacity.op0_02 * scale,
+      padding: EdgeInsets.symmetric(
+        vertical: size.width * ManagerOpacity.op0_02 * scale,
+        horizontal: ManagerWidth.w12 * scale,
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SizedBox(
-            width: size.width * ManagerOpacity.op0_15 * scale,
-            height: size.height * ManagerOpacity.op0_1 * scale,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Positioned(
-                  left: size.width * ManagerOpacity.op0_01 * scale,
-                  child: Container(
-                    width: size.width * ManagerOpacity.op0_03 * scale,
-                    height: size.width * ManagerOpacity.op0_03 * scale,
-                    decoration: const BoxDecoration(
-                      color: ManagerColors.darkOrange,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: size.width * ManagerOpacity.op0_025 * scale,
-                  child: Container(
-                    width: size.width * ManagerOpacity.op0_04 * scale,
-                    height: size.width * ManagerOpacity.op0_04 * scale,
-                    decoration: const BoxDecoration(
-                      color: ManagerColors.yellow,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: size.width * 0.033 * scale,
-                  child: Text(
-                    ManagerStrings.doctorHunt,
-                    style: TextStyle(
-                      color: ManagerColors.white,
-                      fontSize: ManagerFontSize.s30 * scale,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
+          SizedBox(height: ManagerHeight.h16 * scale),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: ManagerWidth.w8 * scale),
+            child: Text(
+              ManagerStrings.doctorHunt,
+              style: getBoldTextStyle(
+                fontSize: ManagerFontSize.s24 * scale,
+                color: ManagerColors.white,
+              ),
             ),
           ),
-          SizedBox(height: size.height * ManagerOpacity.op0_03 * scale),
+          SizedBox(height: ManagerHeight.h12 * scale),
           Container(
-            width: size.width * ManagerOpacity.op0_13 * scale,
             height: ManagerHeight.h1 * scale,
-            color: ManagerColors.white.withOpacity(ManagerOpacity.op0_1),
+            margin: EdgeInsets.symmetric(horizontal: ManagerWidth.w8 * scale),
+            color: ManagerColors.white.withOpacity(ManagerOpacity.op0_2),
           ),
-          SizedBox(height: size.height * ManagerOpacity.op0_05 * scale),
+          SizedBox(height: ManagerHeight.h20 * scale),
           Expanded(
             child: ListView.builder(
               itemCount: controller.tabs.length,
               itemBuilder: (context, index) {
-                bool isSelected = controller.selectedTabIndex == index;
+                final isSelected = controller.selectedTabIndex == index;
+                final tab = controller.tabs[index];
                 return Padding(
-                  padding: EdgeInsets.all(8.0 * scale),
+                  padding: EdgeInsets.only(bottom: ManagerWidth.w8 * scale),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: isSelected ? Colors.white : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12 * scale),
+                      color: isSelected
+                          ? ManagerColors.white
+                          : ManagerColors.transparent,
+                      borderRadius: BorderRadius.circular(ManagerRadius.r12),
+                      border: isSelected
+                          ? null
+                          : Border.all(
+                              color: ManagerColors.white
+                                  .withOpacity(ManagerOpacity.op0_3),
+                            ),
                     ),
-                    child: ListTile(
-                      title: Row(
-                        children: [
-                          SvgPicture.asset(
-                            controller.tabs[index].icon,
-                            width: 20 * scale,
-                            height: 20 * scale,
+                    child: Material(
+                      color: ManagerColors.transparent,
+                      child: ListTile(
+                        leading: SvgPicture.asset(
+                          tab.icon,
+                          width: ManagerIconSize.s20 * scale,
+                          height: ManagerIconSize.s20 * scale,
+                          color: isSelected
+                              ? ManagerColors.mintPrimary
+                              : ManagerColors.white,
+                        ),
+                        title: Text(
+                          tab.title,
+                          style: getBoldTextStyle(
+                            fontSize: ManagerFontSize.s13 * scale,
                             color: isSelected
-                                ? ManagerColors.secondaryColor
+                                ? ManagerColors.mintPrimary
                                 : ManagerColors.white,
                           ),
-                          SizedBox(width: ManagerWidth.w8 * scale),
-                          Text(
-                            controller.tabs[index].title,
-                            style: getBoldTextStyle(
-                              fontSize: ManagerFontSize.s15 * scale,
-                              color: isSelected
-                                  ? ManagerColors.secondaryColor
-                                  : ManagerColors.white,
-                            ),
-                          ),
-                        ],
+                        ),
+                        onTap: () => controller.changeTabIndex(index),
                       ),
-                      onTap: () {
-                        controller.changeTabIndex(index);
-                      },
                     ),
                   ),
                 );
               },
             ),
           ),
+          ListTile(
+            leading: Icon(
+              ManagerIcons.language,
+              color: ManagerColors.white,
+              size: ManagerIconSize.s20 * scale,
+            ),
+            title: Text(
+              isArabic ? Constants.englishName : Constants.arabicName,
+              style: getRegularTextStyle(
+                fontSize: ManagerFontSize.s12 * scale,
+                color: ManagerColors.white,
+              ),
+            ),
+            onTap: () => controller.changeLanguage(
+              Get.context!,
+              isArabic ? Constants.english : Constants.arabic,
+            ),
+          ),
+          ListTile(
+            leading: Icon(
+              ManagerIcons.logout,
+              color: ManagerColors.white,
+              size: ManagerIconSize.s20 * scale,
+            ),
+            title: Text(
+              ManagerStrings.logout,
+              style: getRegularTextStyle(
+                fontSize: ManagerFontSize.s12 * scale,
+                color: ManagerColors.white,
+              ),
+            ),
+            onTap: controller.logout,
+          ),
+          if (DoctorSession.doctorName.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.all(ManagerWidth.w8 * scale),
+              child: Text(
+                DoctorSession.doctorName,
+                style: getRegularTextStyle(
+                  fontSize: ManagerFontSize.s12 * scale,
+                  color: ManagerColors.white.withOpacity(ManagerOpacity.op0_8),
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
         ],
       ),
     ),
