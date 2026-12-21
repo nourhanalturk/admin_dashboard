@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -16,6 +17,7 @@ import 'package:tender/core/resources/manager_width.dart';
 import 'package:tender/core/widgets/glass_card.dart';
 import 'package:tender/core/widgets/responsive.dart';
 import 'package:tender/features/login/presentation/controller/login_controller.dart';
+import 'package:tender/core/widgets/app_snackbar.dart';
 
 class LoginView extends StatelessWidget {
   const LoginView({super.key});
@@ -48,7 +50,7 @@ class LoginView extends StatelessWidget {
   Widget _buildLoginCard(BuildContext context,
       {required double widthFactor, required LoginController controller}) {
     final size = MediaQuery.of(context).size;
-    final isArabic = Get.locale?.languageCode == Constants.arabic;
+    final isArabic = context.locale.languageCode == Constants.arabic;
 
     return GlassCard(
       width: size.width * widthFactor,
@@ -120,7 +122,7 @@ class LoginView extends StatelessWidget {
                     if (success) {
                       controller.navigateToDashboard();
                     } else {
-                      Get.snackbar(ManagerStrings.cacheError,
+                      AppSnackbar.show(ManagerStrings.cacheError,
                           ManagerStrings.invalidPhoneOrId);
                     }
                   },

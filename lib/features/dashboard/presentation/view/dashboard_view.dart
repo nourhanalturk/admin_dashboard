@@ -36,6 +36,7 @@ class DashboardView extends StatelessWidget {
           drawer: Responsive.isMobile(context)
               ? Drawer(
                   child: sideBar(
+                    context: context,
                     size: size,
                     controller: controller,
                   ),
@@ -57,7 +58,11 @@ class DashboardView extends StatelessWidget {
                     )
                   : Expanded(
                       flex: Responsive.isTablet(context) ? 2 : 1,
-                      child: sideBar(size: size, controller: controller),
+                      child: sideBar(
+                        context: context,
+                        size: size,
+                        controller: controller,
+                      ),
                     ),
               Expanded(
                 flex: 4,

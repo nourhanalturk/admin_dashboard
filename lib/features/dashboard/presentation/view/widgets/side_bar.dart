@@ -1,6 +1,6 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
 
 import '../../../../../config/constants/constants.dart';
 import '../../../../../core/resources/manager_colors.dart';
@@ -17,11 +17,12 @@ import '../../../../../core/storage/local/doctor_session.dart';
 import '../../controller/dashboard_controller.dart';
 
 Widget sideBar({
+  required BuildContext context,
   required Size size,
   required DashboardController controller,
   double scale = 1.0,
 }) {
-  final isArabic = Get.locale?.languageCode == Constants.arabic;
+  final isArabic = context.locale.languageCode == Constants.arabic;
 
   return Container(
     width: size.width * ManagerOpacity.op0_16 * scale,
@@ -115,7 +116,7 @@ Widget sideBar({
               ),
             ),
             onTap: () => controller.changeLanguage(
-              Get.context!,
+              context,
               isArabic ? Constants.english : Constants.arabic,
             ),
           ),

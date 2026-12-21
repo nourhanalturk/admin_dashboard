@@ -6,6 +6,7 @@ import 'package:tender/core/storage/local/doctor_session.dart';
 
 import '../../../../config/di/di.dart';
 import '../../domain/model/doctor_review_model.dart';
+import 'package:tender/core/widgets/app_snackbar.dart';
 
 class ReviewsController extends GetxController {
   List<DoctorReviewModel> reviews = [];
@@ -39,7 +40,7 @@ class ReviewsController extends GetxController {
       await _loadAverageRating();
     } catch (e) {
       reviews = [];
-      Get.snackbar(ManagerStrings.errorOccurred, e.toString());
+      AppSnackbar.show(ManagerStrings.errorOccurred, e.toString());
     } finally {
       isLoading = false;
       update();

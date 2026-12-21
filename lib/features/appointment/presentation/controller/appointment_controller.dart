@@ -9,6 +9,7 @@ import 'package:tender/core/storage/local/doctor_session.dart';
 import '../../../../config/di/di.dart';
 import '../../domain/model/appointment_model.dart';
 import '../../domain/model/support_allocation_model.dart';
+import 'package:tender/core/widgets/app_snackbar.dart';
 
 class AppointmentController extends GetxController {
   List<Appointment> appointments = [];
@@ -53,7 +54,7 @@ class AppointmentController extends GetxController {
           .toList();
     } catch (e) {
       appointments = [];
-      Get.snackbar(ManagerStrings.errorOccurred, e.toString());
+      AppSnackbar.show(ManagerStrings.errorOccurred, e.toString());
     } finally {
       isLoading = false;
       update();
@@ -223,11 +224,11 @@ class AppointmentController extends GetxController {
           .from(SupabaseTableConstants.appointments)
           .update(values)
           .eq(SupabaseFieldsConstants.appointmentId, appointment.appointmentId);
-      Get.snackbar(ManagerStrings.success, successMessage);
+      AppSnackbar.show(ManagerStrings.success, successMessage);
       await fetchAppointments();
       return true;
     } catch (e) {
-      Get.snackbar(ManagerStrings.errorOccurred, e.toString());
+      AppSnackbar.show(ManagerStrings.errorOccurred, e.toString());
       return false;
     } finally {
       isUpdating = false;
@@ -250,6 +251,6 @@ class AppointmentController extends GetxController {
     final url = resolveProofUrl(value);
     if (url.isEmpty) return;
     await Clipboard.setData(ClipboardData(text: url));
-    Get.snackbar(ManagerStrings.success, ManagerStrings.linkCopied);
+    AppSnackbar.show(ManagerStrings.success, ManagerStrings.linkCopied);
   }
 }

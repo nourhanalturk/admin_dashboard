@@ -11,6 +11,7 @@ import 'package:tender/features/appointment/domain/model/support_allocation_mode
 import 'package:tender/features/available_times/domain/model/available_times_model.dart';
 
 import '../../../../config/di/di.dart';
+import 'package:tender/core/widgets/app_snackbar.dart';
 
 class AvailableTimesController extends GetxController {
   List<AvailableTimesModel> availableTimesList = [];
@@ -81,7 +82,7 @@ class AvailableTimesController extends GetxController {
 
   Future<void> saveNewDate() async {
     if (selectedDate == null || (newTimes.isEmpty && newSupportedTimes.isEmpty)) {
-      Get.snackbar(ManagerStrings.errorOccurred, ManagerStrings.selectDateAndTime);
+      AppSnackbar.show(ManagerStrings.errorOccurred, ManagerStrings.selectDateAndTime);
       return;
     }
     if (newSupportedTimes.length > availableSupportedSlots) {
@@ -114,9 +115,9 @@ class AvailableTimesController extends GetxController {
       showAddTimeField = false;
 
       update();
-      Get.snackbar(ManagerStrings.success, ManagerStrings.timeAddedSuccessfully);
+      AppSnackbar.show(ManagerStrings.success, ManagerStrings.timeAddedSuccessfully);
     } catch (error) {
-      Get.snackbar(ManagerStrings.errorOccurred, error.toString());
+      AppSnackbar.show(ManagerStrings.errorOccurred, error.toString());
     }
   }
 
@@ -166,14 +167,14 @@ class AvailableTimesController extends GetxController {
             item.availableDate.toIso8601String(),
           );
       timeController.clear();
-      Get.snackbar(ManagerStrings.success, message);
+      AppSnackbar.show(ManagerStrings.success, message);
     } catch (error) {
-      Get.snackbar(ManagerStrings.errorOccurred, error.toString());
+      AppSnackbar.show(ManagerStrings.errorOccurred, error.toString());
     }
   }
 
   void _showSupportLimit() {
-    Get.snackbar(
+    AppSnackbar.show(
       ManagerStrings.errorOccurred,
       ManagerStrings.supportSlotsLimitReached,
       backgroundColor: ManagerColors.mintMist,
@@ -221,7 +222,7 @@ class AvailableTimesController extends GetxController {
           .map((e) => AvailableTimesModel.fromJson(e as Map<String, dynamic>))
           .toList();
     } catch (error) {
-      Get.snackbar(ManagerStrings.errorOccurred, error.toString());
+      AppSnackbar.show(ManagerStrings.errorOccurred, error.toString());
     }
     update();
   }
@@ -237,9 +238,9 @@ class AvailableTimesController extends GetxController {
             item.availableDate.toIso8601String(),
           );
       availableTimesList.remove(item);
-      Get.snackbar(ManagerStrings.success, ManagerStrings.timeRemovedSuccessfully);
+      AppSnackbar.show(ManagerStrings.success, ManagerStrings.timeRemovedSuccessfully);
     } catch (error) {
-      Get.snackbar(ManagerStrings.errorOccurred, error.toString());
+      AppSnackbar.show(ManagerStrings.errorOccurred, error.toString());
     }
     update();
   }

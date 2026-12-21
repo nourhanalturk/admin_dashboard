@@ -6,6 +6,7 @@ import 'package:tender/config/constants/supabase_fields_constants.dart';
 import 'package:tender/core/resources/manager_strings.dart';
 import 'package:tender/core/routes/routes.dart';
 import 'package:tender/core/storage/local/doctor_session.dart';
+import 'package:tender/core/widgets/app_snackbar.dart';
 
 class LoginController extends GetxController {
   var isLoading = false;
@@ -42,7 +43,7 @@ class LoginController extends GetxController {
       isLoading = false;
       update();
 
-      Get.snackbar(ManagerStrings.errorOccurred, e.toString());
+      AppSnackbar.show(ManagerStrings.errorOccurred, e.toString());
       return false;
     }
   }

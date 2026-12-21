@@ -13,12 +13,21 @@ import 'config/constants/constants.dart';
 import 'config/constants/env_constants.dart';
 import 'core/local/locale_controller.dart';
 import 'core/local/locales.dart';
+import 'core/widgets/app_snackbar.dart';
+import 'core/storage/local/app_settings_prefs.dart';
 import 'core/resources/manager_colors.dart';
 import 'core/resources/manager_fonts.dart';
 import 'core/storage/local/doctor_session.dart';
 
 void main() async {
   await initModule();
+
+  // Keep EasyLocalization and the app's own locale preference in sync.
+  // Old builds stored translated labels ("Arabic") instead of "ar".
+  final AppSettingsPrefs appPrefs = instance<AppSettingsPrefs>();
+  await appPrefs.setLocale(appPrefs.getLocale());
+  await EasyLocalization.ensureInitialized();
+
   runApp(   EasyLocalization(
     supportedLocales: localeSettings.locales,
     path: translationPath,
@@ -34,6 +43,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GetMaterialApp(
+      scaffoldMessengerKey: AppSnackbar.key,
       localizationsDelegates: context.localizationDelegates,
       supportedLocales: context.supportedLocales,
       locale: context.locale,

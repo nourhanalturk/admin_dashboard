@@ -6,6 +6,7 @@ import 'package:tender/core/resources/manager_strings.dart';
 import 'package:tender/core/storage/local/doctor_session.dart';
 import 'package:tender/features/patients_details/domain/model/patient_medical_records_model.dart';
 import 'package:tender/features/patients_details/domain/model/patients_details_model.dart';
+import 'package:tender/core/widgets/app_snackbar.dart';
 
 class PatientsDetailsController extends GetxController {
   List<String> patientsIds = [];
@@ -28,7 +29,7 @@ class PatientsDetailsController extends GetxController {
         getPatientsDetails(patientsIds);
       },
     ).catchError((e) {
-      Get.snackbar(ManagerStrings.errorOccurred, e.toString());
+      AppSnackbar.show(ManagerStrings.errorOccurred, e.toString());
     });
   }
 
@@ -46,7 +47,7 @@ class PatientsDetailsController extends GetxController {
           update();
         },
       ).catchError((e) {
-        Get.snackbar(ManagerStrings.errorOccurred, e.toString());
+        AppSnackbar.show(ManagerStrings.errorOccurred, e.toString());
       });
     }
 
@@ -63,7 +64,7 @@ class PatientsDetailsController extends GetxController {
           value.map((e) => PatientMedicalRecordsModel.fromJson(e)));
       update();
     }).catchError((e) {
-      Get.snackbar(ManagerStrings.errorOccurred, e.toString());
+      AppSnackbar.show(ManagerStrings.errorOccurred, e.toString());
     });
   }
 

@@ -10,6 +10,7 @@ import 'package:tender/core/resources/manager_strings.dart';
 import 'package:tender/core/resources/manager_values.dart';
 import 'package:tender/core/storage/local/doctor_session.dart';
 import 'package:tender/features/messages/domain/model/message_model.dart';
+import 'package:tender/core/widgets/app_snackbar.dart';
 
 class MessagesController extends GetxController {
   final TextEditingController messageController = TextEditingController();
@@ -34,7 +35,7 @@ class MessagesController extends GetxController {
           .toList();
     } catch (e) {
       messages = [];
-      Get.snackbar(ManagerStrings.errorOccurred, e.toString());
+      AppSnackbar.show(ManagerStrings.errorOccurred, e.toString());
     }
     update();
   }
@@ -43,11 +44,11 @@ class MessagesController extends GetxController {
     final messageText = messageController.text.trim();
     if (messageText.isEmpty) return;
     if (chatUid.isEmpty) {
-      Get.snackbar(ManagerStrings.errorOccurred, ManagerStrings.chatIdMissing);
+      AppSnackbar.show(ManagerStrings.errorOccurred, ManagerStrings.chatIdMissing);
       return;
     }
     if (messageText.length > ManagerValues.maxMessageLength) {
-      Get.snackbar(ManagerStrings.errorOccurred, ManagerStrings.messageTooLong);
+      AppSnackbar.show(ManagerStrings.errorOccurred, ManagerStrings.messageTooLong);
       return;
     }
 
@@ -66,7 +67,7 @@ class MessagesController extends GetxController {
       }).eq(SupabaseFieldsConstants.chatId, chatUid);
       messageController.clear();
     } catch (e) {
-      Get.snackbar(ManagerStrings.errorOccurred, e.toString());
+      AppSnackbar.show(ManagerStrings.errorOccurred, e.toString());
     }
   }
 
