@@ -5,21 +5,41 @@ import 'package:tender/core/extensions/extensions.dart';
 import '../../config/di/di.dart';
 import '../storage/local/app_settings_prefs.dart';
 
-String translationPath= 'assets/translations';
+String translationPath = 'assets/translations';
+
+/// Single entry point for changing the dashboard language.
+///
+/// EasyLocalization is the only source of truth, so a locale switch rebuilds
+/// the whole widget tree immediately and does not require a restart. GetX is
+/// deliberately kept out of this path (widgets read `context.locale`).
+Future<void> changeDashboardLanguage(
+  BuildContext context,
+  String languageCode,
+) async {
+  final String code = languageCode.pareWithDefaultLocale();
+  final Locale locale = Locale(code);
+
+  // Read the inherited widget before the first await to avoid using a
+  // BuildContext across an async gap.
+  final easyLocalization = EasyLocalization.of(context);
+  final bool isSupported =
+      easyLocalization?.supportedLocales.contains(locale) ?? false;
+
+  await instance<AppSettingsPrefs>().setLocale(code);
+  if (easyLocalization != null && isSupported) {
+    await easyLocalization.setLocale(locale);
+  }
+}
 
 class LocaleController extends GetxController {
   Locale? locale;
   final AppSettingsPrefs _appSettingsPrefs = instance<AppSettingsPrefs>();
 
-  BuildContext context = Get.context!;
-
-  changeLanguage(String langCode) {
-    Locale locale = Locale(langCode);
-    _appSettingsPrefs.setLocale(
-      langCode,
-    );
-    EasyLocalization.of(context)!.setLocale(Locale(langCode));
-    Get.updateLocale(locale);
+  /// Kept for compatibility with older callers; delegates to the one switch.
+  Future<void> changeLanguage(String langCode, [BuildContext? context]) {
+    final BuildContext? ctx = context ?? Get.context;
+    if (ctx == null) return Future.value();
+    return changeDashboardLanguage(ctx, langCode);
   }
 
   @override
@@ -33,10 +53,8 @@ class LocaleController extends GetxController {
     switch (appLocale) {
       case 'ar':
         return const Locale('ar');
-      case 'en':
-        return const Locale('en');
       default:
-        return Locale(Get.deviceLocale!.languageCode);
+        return const Locale('en');
     }
   }
 }

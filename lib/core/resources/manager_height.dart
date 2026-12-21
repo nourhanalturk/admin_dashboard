@@ -31,6 +31,7 @@ class ManagerHeight {
   static double h29 = 29.0;
   static double h30 = 30.0;
   static double h35 = 35.0;
+  static double h40 = 40.0;
   static double h50 = 50.0;
   static double h100 = 100.0;
 

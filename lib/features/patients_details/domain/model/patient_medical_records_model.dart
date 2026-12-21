@@ -4,7 +4,7 @@ class PatientMedicalRecordsModel {
   String? diseaseName;
   String? description;
   String? doctorName;
-  dynamic? reportDate;
+  String? reportDate;
   String? medicineNames;
   List<dynamic>? imageUrls;
   String? recordFor;
@@ -21,13 +21,15 @@ class PatientMedicalRecordsModel {
 
   factory PatientMedicalRecordsModel.fromJson(Map<String, dynamic> json) {
     return PatientMedicalRecordsModel(
-      diseaseName: json[SupabaseFieldsConstants.diseaseName],
-      description: json[SupabaseFieldsConstants.description],
-      doctorName: json[SupabaseFieldsConstants.doctorName],
-      reportDate: json[SupabaseFieldsConstants.reportDate],
-      medicineNames: json[SupabaseFieldsConstants.medicineNames],
-      imageUrls: json[SupabaseFieldsConstants.imageUrls],
-      recordFor: json[SupabaseFieldsConstants.recordFor],
+      diseaseName: json[SupabaseFieldsConstants.diseaseName]?.toString(),
+      description: json[SupabaseFieldsConstants.description]?.toString(),
+      doctorName: json[SupabaseFieldsConstants.doctorName]?.toString(),
+      reportDate: json[SupabaseFieldsConstants.reportDate]?.toString(),
+      medicineNames: json[SupabaseFieldsConstants.medicineNames]?.toString(),
+      imageUrls: json[SupabaseFieldsConstants.imageUrls] is List
+          ? json[SupabaseFieldsConstants.imageUrls] as List<dynamic>
+          : null,
+      recordFor: json[SupabaseFieldsConstants.recordFor]?.toString(),
     );
   }
 

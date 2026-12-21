@@ -2,8 +2,11 @@ import 'package:get/get.dart';
 import 'package:tender/config/constants/supabase_fields_constants.dart';
 import 'package:tender/config/constants/supabase_tables_constants.dart';
 import 'package:tender/config/di/di.dart';
+import 'package:tender/core/resources/manager_strings.dart';
+import 'package:tender/core/storage/local/doctor_session.dart';
 import 'package:tender/features/patients_details/domain/model/patient_medical_records_model.dart';
 import 'package:tender/features/patients_details/domain/model/patients_details_model.dart';
+import 'package:tender/core/widgets/app_snackbar.dart';
 
 class PatientsDetailsController extends GetxController {
   List<String> patientsIds = [];
@@ -11,7 +14,7 @@ class PatientsDetailsController extends GetxController {
   List<PatientMedicalRecordsModel> patientMedicalRecords = [];
 
   getDoctorPatients() async {
-    const doctorId = 2;
+    final doctorId = DoctorSession.doctorId;
     await supabase
         .from(SupabaseTableConstants.appointments)
         .select(SupabaseFieldsConstants.patientId)
@@ -26,7 +29,7 @@ class PatientsDetailsController extends GetxController {
         getPatientsDetails(patientsIds);
       },
     ).catchError((e) {
-      Get.snackbar('Error', e.toString());
+      AppSnackbar.show(ManagerStrings.errorOccurred, e.toString());
     });
   }
 
@@ -44,7 +47,7 @@ class PatientsDetailsController extends GetxController {
           update();
         },
       ).catchError((e) {
-        Get.snackbar('Error', e.toString());
+        AppSnackbar.show(ManagerStrings.errorOccurred, e.toString());
       });
     }
 
@@ -61,7 +64,7 @@ class PatientsDetailsController extends GetxController {
           value.map((e) => PatientMedicalRecordsModel.fromJson(e)));
       update();
     }).catchError((e) {
-      Get.snackbar('Error', e.toString());
+      AppSnackbar.show(ManagerStrings.errorOccurred, e.toString());
     });
   }
 

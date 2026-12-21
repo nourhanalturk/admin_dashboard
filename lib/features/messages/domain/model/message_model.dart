@@ -1,3 +1,5 @@
+import 'package:tender/config/constants/supabase_fields_constants.dart';
+
 class MessageModel {
   final String message;
   final bool isSender;
@@ -5,9 +7,9 @@ class MessageModel {
   MessageModel({required this.message, required this.isSender});
 
   factory MessageModel.fromJson(Map<String, dynamic> json, String currentUid) {
-    String senderId = json['sender_id'].toString();
+    final senderId = json[SupabaseFieldsConstants.senderId]?.toString() ?? '';
     return MessageModel(
-      message: json['content'] ?? '',
+      message: json[SupabaseFieldsConstants.content]?.toString() ?? '',
       isSender: senderId == currentUid,
     );
   }

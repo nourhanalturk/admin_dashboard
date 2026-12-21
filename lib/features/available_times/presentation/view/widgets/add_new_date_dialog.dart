@@ -2,9 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:tender/core/resources/manager_colors.dart';
 import 'package:tender/core/resources/manager_font_size.dart';
+import 'package:tender/core/resources/manager_height.dart';
+import 'package:tender/core/resources/manager_icons.dart';
+import 'package:tender/core/resources/manager_radius.dart';
 import 'package:tender/core/resources/manager_strings.dart';
 import 'package:tender/core/resources/manager_styles.dart';
+import 'package:tender/core/resources/manager_values.dart';
 import 'package:tender/core/resources/manager_width.dart';
+import 'package:tender/core/widgets/glass_card.dart';
 import 'package:tender/features/available_times/presentation/controller/available_times_controller.dart';
 
 class AddNewDateDialog extends StatelessWidget {
@@ -17,204 +22,175 @@ class AddNewDateDialog extends StatelessWidget {
     final size = MediaQuery.of(context).size;
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      backgroundColor: ManagerColors.transparent,
       insetPadding: EdgeInsets.all(ManagerWidth.w15),
-      backgroundColor: Colors.white,
-      child: Container(
-        width: size.width * 0.75,
-        height: size.height * 0.55, // أصغر
-        padding: EdgeInsets.all(ManagerWidth.w15),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 12,
-              spreadRadius: 1,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
+      child: GlassCard(
+        width: size.width * ManagerValues.cardWidthFactor,
         child: GetBuilder<AvailableTimesController>(
-          builder: (_) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Title
-                Text(
-                  ManagerStrings.addNewDate,
-                  style: getBoldTextStyle(
-                    fontSize: ManagerFontSize.s20,
-                    color: ManagerColors.primaryColor,
+          builder: (_) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                ManagerStrings.addNewDate,
+                style: getBoldTextStyle(
+                  fontSize: ManagerFontSize.s20,
+                  color: ManagerColors.mintInk,
+                ),
+              ),
+              SizedBox(height: ManagerHeight.h16),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: DateTime.now(),
+                    firstDate: DateTime.now(),
+                    lastDate: DateTime(ManagerValues.maxYear),
+                  );
+                  if (picked != null) {
+                    controller.selectedDate = picked;
+                    controller.update();
+                  }
+                },
+                icon: Icon(
+                  ManagerIcons.calendar,
+                  color: ManagerColors.mintPrimary,
+                ),
+                label: Text(
+                  controller.selectedDate == null
+                      ? ManagerStrings.pickDate
+                      : controller.selectedDate!.toLocal().toString().split(' ')[0],
+                ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: ManagerColors.mintInk,
+                  side: const BorderSide(color: ManagerColors.mintSoftBorder),
+                ),
+              ),
+              SizedBox(height: ManagerHeight.h16),
+              Text(
+                ManagerStrings.paidSlots,
+                style: getMediumTextStyle(
+                  fontSize: ManagerFontSize.s14,
+                  color: ManagerColors.mintText,
+                ),
+              ),
+              SizedBox(height: ManagerHeight.h8),
+              Wrap(
+                spacing: ManagerWidth.w8,
+                runSpacing: ManagerWidth.w8,
+                children: [
+                  ...controller.newTimes.map(
+                    (time) => Chip(
+                      label: Text(time),
+                      backgroundColor: ManagerColors.mintMist,
+                      deleteIcon: Icon(
+                        ManagerIcons.close,
+                        size: ManagerFontSize.s16,
+                      ),
+                      onDeleted: () => controller.removeNewTime(time),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 20),
-
-                // Date Picker
-                Text(
-                  ManagerStrings.selectDate,
-                  style: getMediumTextStyle(
-                    fontSize: ManagerFontSize.s16,
-                    color: ManagerColors.black,
+                  _addTimeButton(
+                    label: ManagerStrings.addNewTime,
+                    onPicked: (value) => controller.addNewTime(value),
                   ),
+                ],
+              ),
+              SizedBox(height: ManagerHeight.h16),
+              Text(
+                ManagerStrings.supportedSlots,
+                style: getMediumTextStyle(
+                  fontSize: ManagerFontSize.s14,
+                  color: ManagerColors.mintText,
                 ),
-                const SizedBox(height: 8),
-                _styledButton(
-                  text: controller.selectedDate != null
-                      ? controller.selectedDate!.toLocal().toString().split(' ')[0]
-                      : ManagerStrings.pickDate,
-                  onPressed: () async {
-                    DateTime? pickedDate = await showDatePicker(
-                      context: context,
-                      initialDate: DateTime.now(),
-                      firstDate: DateTime.now(),
-                      lastDate: DateTime(2100),
-                      builder: (context, child) {
-                        return Theme(
-                          data: Theme.of(context).copyWith(
-                            colorScheme: ColorScheme.light(
-                              primary: ManagerColors.primaryColor,
-                              onPrimary: Colors.white,
-                              onSurface: ManagerColors.black,
-                            ),
-                          ),
-                          child: child!,
-                        );
-                      },
-                    );
-                    if (pickedDate != null) {
-                      controller.selectedDate = pickedDate;
-                      controller.update();
-                    }
-                  },
+              ),
+              SizedBox(height: ManagerHeight.h4),
+              Text(
+                '${ManagerStrings.remainingHours}: '
+                '${controller.remainingSupportedSlotsForNewDate}',
+                style: getRegularTextStyle(
+                  fontSize: ManagerFontSize.s12,
+                  color: ManagerColors.mutedText,
                 ),
-                const SizedBox(height: 20),
-
-                // Time Picker
-                Text(
-                  ManagerStrings.addTimes,
-                  style: getMediumTextStyle(
-                    fontSize: ManagerFontSize.s16,
-                    color: ManagerColors.black,
+              ),
+              SizedBox(height: ManagerHeight.h8),
+              Wrap(
+                spacing: ManagerWidth.w8,
+                runSpacing: ManagerWidth.w8,
+                children: [
+                  ...controller.newSupportedTimes.map(
+                    (time) => Chip(
+                      label: Text(time),
+                      backgroundColor: ManagerColors.mintMist,
+                      deleteIcon: Icon(
+                        ManagerIcons.close,
+                        size: ManagerFontSize.s16,
+                      ),
+                      onDeleted: () => controller.removeNewSupportedTime(time),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    ...controller.newTimes.map(
-                          (t) => Chip(
-                        label: Text(
-                          t,
-                          style: getMediumTextStyle(
-                            fontSize: ManagerFontSize.s14,
-                            color: ManagerColors.black,
-                          ),
-                        ),
-                        backgroundColor: ManagerColors.primaryColor.withOpacity(0.15),
-                        deleteIcon: const Icon(Icons.close, size: 16),
-                        onDeleted: () => controller.removeNewTime(t),
+                  _addTimeButton(
+                    label: ManagerStrings.addSupportedTime,
+                    onPicked: (value) => controller.addNewSupportedTime(value),
+                  ),
+                ],
+              ),
+              SizedBox(height: ManagerHeight.h16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  TextButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    child: Text(ManagerStrings.cancel),
+                  ),
+                  SizedBox(width: ManagerWidth.w8),
+                  ElevatedButton(
+                    onPressed: () async {
+                      await controller.saveNewDate();
+                      if (controller.selectedDate == null) {
+                        Navigator.of(context).pop();
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: ManagerColors.mintPrimary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(ManagerRadius.r12),
                       ),
                     ),
-                    _styledButton(
-                      text: ManagerStrings.addNewTime,
-                      onPressed: () async {
-                        TimeOfDay? pickedTime = await showTimePicker(
-                          context: context,
-                          initialTime: TimeOfDay.now(),
-                          builder: (context, child) {
-                            return Theme(
-                              data: Theme.of(context).copyWith(
-                                timePickerTheme: TimePickerThemeData(
-                                  dialBackgroundColor: ManagerColors.primaryColor.withOpacity(0.1),
-                                  dialHandColor: ManagerColors.primaryColor,
-                                  hourMinuteTextColor: ManagerColors.black,
-                                  entryModeIconColor: ManagerColors.primaryColor,
-                                ),
-                                colorScheme: ColorScheme.light(
-                                  primary: ManagerColors.primaryColor,
-                                  onPrimary: Colors.white,
-                                  onSurface: ManagerColors.black,
-                                ),
-                              ),
-                              child: child!,
-                            );
-                          },
-                        );
-                        if (pickedTime != null) {
-                          String formatted =
-                              '${pickedTime.hour.toString().padLeft(2, '0')}:${pickedTime.minute.toString().padLeft(2, '0')}';
-                          controller.addNewTime(formatted);
-                        }
-                      },
-                      isSecondary: true,
-                    )
-                  ],
-                ),
-                const Spacer(),
-
-                // Buttons
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    _styledButton(
-                      text: ManagerStrings.cancel,
-                      onPressed: () => Navigator.of(context).pop(),
-                      isSecondary: true,
-                    ),
-                    const SizedBox(width: 12),
-                    _styledButton(
-                      text: ManagerStrings.save,
-                      onPressed: () {
-                        if (controller.selectedDate != null &&
-                            controller.newTimes.isNotEmpty) {
-                          controller.saveNewDate();
-                          Navigator.of(context).pop();
-                        } else {
-                          Get.snackbar(
-                            ManagerStrings.errorOccurred,
-                            ManagerStrings.selectDateAndTime,
-                            backgroundColor: ManagerColors.redColor.withOpacity(0.9),
-                            colorText: Colors.white,
-                          );
-                        }
-                      },
-                    ),
-                  ],
-                ),
-              ],
-            );
-          },
+                    child: Text(ManagerStrings.save),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  /// Styled Main Button (Primary / Secondary)
-  Widget _styledButton({
-    required String text,
-    required VoidCallback onPressed,
-    bool isSecondary = false,
+  Widget _addTimeButton({
+    required String label,
+    required ValueChanged<String> onPicked,
   }) {
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: isSecondary ? ManagerColors.grayColor : ManagerColors.primaryColor,
-        foregroundColor: isSecondary ? Colors.black87 : Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        elevation: isSecondary ? 0 : 3,
-        minimumSize: const Size(100, 40),
+    return ActionChip(
+      label: Text(label),
+      avatar: Icon(
+        ManagerIcons.add,
+        size: ManagerFontSize.s16,
+        color: ManagerColors.mintPrimary,
       ),
-      onPressed: onPressed,
-      child: Text(
-        text,
-        style: getMediumTextStyle(
-          fontSize: ManagerFontSize.s14,
-          color: isSecondary ? Colors.black : Colors.white,
-        ),
-      ),
+      backgroundColor: ManagerColors.mintSurface,
+      onPressed: () async {
+        final picked = await showTimePicker(
+          context: Get.context!,
+          initialTime: TimeOfDay.now(),
+        );
+        if (picked == null) return;
+        onPicked(
+          '${picked.hour.toString().padLeft(ManagerValues.timePadWidth, '0')}:'
+          '${picked.minute.toString().padLeft(ManagerValues.timePadWidth, '0')}',
+        );
+      },
     );
   }
 }

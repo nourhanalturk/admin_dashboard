@@ -3,11 +3,12 @@ import 'package:get/get.dart';
 import 'package:tender/core/extensions/extensions.dart';
 import 'package:tender/core/resources/manager_colors.dart';
 import 'package:tender/core/resources/manager_font_size.dart';
+import 'package:tender/core/resources/manager_height.dart';
+import 'package:tender/core/resources/manager_icons.dart';
 import 'package:tender/core/resources/manager_opacity.dart';
-import 'package:tender/core/resources/manager_radius.dart';
 import 'package:tender/core/resources/manager_strings.dart';
 import 'package:tender/core/resources/manager_styles.dart';
-import 'package:tender/core/resources/manager_width.dart';
+import 'package:tender/core/widgets/glass_card.dart';
 import 'package:tender/features/patients_details/presentation/controller/patients_details_controller.dart';
 
 class PatientRecordsDialog extends StatelessWidget {
@@ -23,76 +24,70 @@ class PatientRecordsDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(
-          ManagerRadius.r16,
-        ),
-      ),
+      backgroundColor: ManagerColors.transparent,
       child: GetBuilder<PatientsDetailsController>(
         builder: (controller) {
           final records = controller.patientMedicalRecords;
-
-          return Container(
+          return GlassCard(
             width: MediaQuery.of(context).size.width * ManagerOpacity.op0_6,
-            padding: EdgeInsets.all(
-              ManagerWidth.w15,
-            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "${ManagerStrings.medicalRecords} - $patientName",
-                  style: TextStyle(
+                  '${ManagerStrings.medicalRecords} - $patientName',
+                  style: getBoldTextStyle(
                     fontSize: ManagerFontSize.s18,
-                    fontWeight: FontWeight.bold,
-                    color: ManagerColors.black,
+                    color: ManagerColors.mintInk,
                   ),
                 ),
-                SizedBox(
-                  height: ManagerWidth.w15,
-                ),
-                records.isEmpty
-                    ? Text(
-                        ManagerStrings.noRecordsFound,
-                        style: getBoldTextStyle(
-                          fontSize: ManagerFontSize.s16,
-                          color: ManagerColors.grey,
+                SizedBox(height: ManagerHeight.h12),
+                if (records.isEmpty)
+                  Text(
+                    ManagerStrings.noRecordsFound,
+                    style: getMediumTextStyle(
+                      fontSize: ManagerFontSize.s16,
+                      color: ManagerColors.mutedText,
+                    ),
+                  )
+                else
+                  ListView.separated(
+                    shrinkWrap: true,
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: records.length,
+                    separatorBuilder: (_, __) => const Divider(
+                      color: ManagerColors.mintSoftBorder,
+                    ),
+                    itemBuilder: (context, index) {
+                      final record = records[index];
+                      return ListTile(
+                        leading: Icon(
+                          ManagerIcons.document,
+                          color: ManagerColors.mintPrimary,
                         ),
-                      )
-                    : ListView.separated(
-                        shrinkWrap: true,
-                        physics: const BouncingScrollPhysics(),
-                        itemCount: records.length,
-                        separatorBuilder: (_, __) => const Divider(
-                          color: ManagerColors.lightGrey,
+                        title: Text(
+                          record.diseaseName.onNull(),
+                          style: getBoldTextStyle(
+                            fontSize: ManagerFontSize.s15,
+                            color: ManagerColors.mintInk,
+                          ),
                         ),
-                        itemBuilder: (context, index) {
-                          final record = records[index];
-                          return ListTile(
-                            leading: const Icon(
-                              Icons.folder_open,
-                              color: ManagerColors.primaryColor,
+                        subtitle: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(record.description.onNull()),
+                            Text(
+                              '${ManagerStrings.byDoctor}: ${record.doctorName.onNull()} | ${record.reportDate.onNull()}',
                             ),
-                            title: Text(
-                              record.diseaseName.onNull(),
-                              style: getBoldTextStyle(
-                                fontSize: ManagerFontSize.s16,
-                                color: ManagerColors.black,
+                            if (record.medicineNames != null)
+                              Text(
+                                '${ManagerStrings.medicines}: ${record.medicineNames}',
                               ),
-                            ),
-                            subtitle: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(record.description ?? ''),
-                                Text(
-                                    "By: ${record.doctorName ?? ''} | ${record.reportDate ?? ''}"),
-                                if (record.medicineNames != null)
-                                  Text("Medicines: ${record.medicineNames}"),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
               ],
             ),
           );
